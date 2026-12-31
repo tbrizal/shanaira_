@@ -3,13 +3,13 @@ import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {M,ball,cyl,cone,Float,Rainbow,RAINBOW,around,rnd,V} from './parts'
 import {input} from '../characters/input'
-const SPOTS:V[][]=[[[-7,0,2],[8,0,-2]],[[8,0,8],[-9,0,-3],[2,0,-8]],[[-9,0,3],[9,0,1]]]
+const SPOTS:V[][]=[[[-7,0,6],[8,0,5],[11,0,-1],[5,0,-6],[-2,0,-7],[-10,0,-3],[-12,0,5]],[[8,0,8],[-9,0,-3],[2,0,-8]],[[-9,0,3],[9,0,1],[-6,0,10]]]
 export function Crystal({world,n,onGet}:{world:number,n:number,onGet:()=>void}){
  const ref=useRef<THREE.Group>(null),done=useRef(false),p=SPOTS[world][n]
  useFrame(({clock})=>{ref.current!.rotation.y=clock.elapsedTime*2;if(!done.current&&Math.hypot(input.px-p[0],input.pz-p[2])<1.5){done.current=true;onGet()}})
  return <><group ref={ref} position={[p[0],1.3,p[2]]}><M s={[.55,.9,.55]} c={RAINBOW[(world*2+n)%6]} glow={.7} g={<octahedronGeometry/>}/></group><M p={[p[0],6,p[2]]} s={[.08,8,.08]} c="#fff6a8" glow={1} g={cyl}/></>
 }
-function Bits({n,y,fall}:{n:number,y:number,fall:number}){
+export function Bits({n,y,fall}:{n:number,y:number,fall:number}){
  const ref=useRef<THREE.Group>(null)
  useFrame(({clock})=>ref.current!.children.forEach((c,i)=>{c.position.y=y-((clock.elapsedTime*fall+rnd(i,6)*y)%y);c.rotation.set(clock.elapsedTime+i,i,0)}))
  return <group ref={ref}>{Array.from({length:n},(_,i)=>{const [x,,z]=around(i,1,12);return <mesh key={i} position={[x,0,z+5]}><planeGeometry args={[.18,.28]}/><meshBasicMaterial color={RAINBOW[i%6]} side={2}/></mesh>})}</group>
@@ -28,3 +28,9 @@ export function Party({blown}:{blown:boolean}){return <>
  {[-4,-2.8,5,6.2].map((x,i)=><Float key={x} p={[x,1,7+i%2]}><M s={.45} c={RAINBOW[i]} g={ball}/><M p={[0,.55,0]} s={.3} c={RAINBOW[i]} g={ball}/><M p={[0,.95,0]} s={[.06,.3,.06]} c="#ffd35c" g={cone}/></Float>)}
  {([[-6,7,-2],[5,8,-3],[0,10,-5]] as V[]).map((p,i)=><Firework key={i} p={p} i={i}/>)}
  <Bits n={120} y={9} fall={1.6}/></>}
+
+export function Portal({onEnter}:{onEnter:()=>void}){
+ const ref=useRef<THREE.Group>(null),done=useRef(false)
+ useFrame(({clock})=>{ref.current!.rotation.z=clock.elapsedTime;if(!done.current&&Math.hypot(input.px,input.pz-1)<1.3){done.current=true;onEnter()}})
+ return <group position={[0,2,1]}><group ref={ref}>{RAINBOW.map((c,i)=><M key={c} c={c} glow={.8} r={[0,0,i]} g={<torusGeometry args={[1.9-i*.25,.11,10,40,5.6]}/>}/>)}</group></group>
+}

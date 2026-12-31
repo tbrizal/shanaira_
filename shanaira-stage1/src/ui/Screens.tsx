@@ -1,28 +1,33 @@
-import {play,CHIME} from '../audio'
+import {play,clap,CHIME} from '../audio'
 import Finale from './Finale'
-import {useState,lazy,Suspense} from 'react'
+import Quiz from './Quiz'
+import {useState,useEffect,lazy,Suspense} from 'react'
 const WorldView=lazy(()=>import('../scenes/WorldView'))
 import {WORLDS,DRESSES,unlocked,useSave} from '../store/save'
 type P=ReturnType<typeof useSave>
 export function WorldMap({save,update,reset}:P){
  const [view,setView]=useState<number|null>(null)
  const [party,setParty]=useState(false)
+ const [gate,setGate]=useState(false)
+ const [quiz,setQuiz]=useState(false)
+ useEffect(()=>{if(!gate)return;const stop=clap(save.mute?0:save.sfx),id=setTimeout(()=>{setGate(false);setParty(true)},5000);return()=>{clearTimeout(id);stop()}},[gate])
  const [ask,setAsk]=useState(false)
- const total=save.crystals.reduce((a,b)=>a+b,0),vol=save.mute?0:save.sfx
+ const total=save.crystals.reduce((a,b)=>a+b,0),done=save.crystals[2]>=WORLDS[2].crystals,vol=save.mute?0:save.sfx
  const get=(i:number)=>{const crystals=save.crystals.map((c,j)=>j===i?c+1:c),full=crystals[i]===WORLDS[i].crystals
   play(CHIME,vol);update({crystals,coins:save.coins+10,stars:save.stars+1,badges:full?[...save.badges,'Penjelajah '+WORLDS[i].name]:save.badges})
-  if(crystals.reduce((a,b)=>a+b,0)===7)setTimeout(()=>setParty(true),900)}
- const scene=(i:number,blown?:boolean)=><Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={i} high={save.quality==='tinggi'} dress={DRESSES[save.dress][1]} got={save.crystals[i]} need={WORLDS[i].crystals} onGet={()=>get(i)} party={party} blown={blown}/></Suspense>
+  if(i===2&&full)setGate(true)}
+ const scene=(i:number,blown?:boolean)=><Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={i} high={save.quality==='tinggi'} dress={DRESSES[save.dress][1]} got={save.crystals[i]} need={WORLDS[i].crystals} onGet={()=>i===1?setQuiz(true):get(i)} onPortal={()=>{play(CHIME,vol);setView(i+1)}} gate={gate} party={party} blown={blown}/></Suspense>
  if(party) return <div className="fixed inset-0 z-10"><Finale vol={save.mute?0:save.music} scene={b=>scene(2,b)} onMap={()=>{setParty(false);setView(null)}}/></div>
  if(view!==null) return <div className="fixed inset-0 z-10">{scene(view)}
-  <button className="btn absolute left-4 top-4" onClick={()=>setView(null)}>Peta</button>
-  <p className="card absolute right-4 top-4" role="status">Kristal {total}/7. {save.crystals[view]<WORLDS[view].crystals?'Ikuti cahaya!':'Dunia selesai!'}</p>
+  <button className="btn absolute left-4 top-4" onClick={()=>{setGate(false);setView(null)}}>Peta</button>
+  <p className="card absolute right-4 top-4" role="status">Kristal {save.crystals[view]}/{WORLDS[view].crystals}. {save.crystals[view]<WORLDS[view].crystals?'Ikuti cahaya!':view<2?'Masuk ke portal!':'Gerbang terbuka!'}</p>
+  {quiz&&<Quiz key={save.crystals[1]} n={save.crystals[1]} onRight={()=>{setQuiz(false);get(1)}}/>}
  </div>
  return <>
   <ol className="grid gap-4 sm:grid-cols-3">{WORLDS.map((w,i)=>{const ok=unlocked(save,i);return <li key={w.name} className="card">
    <h2 className="text-xl font-extrabold">{w.name}</h2><p>Kristal {save.crystals[i]} dari {w.crystals}</p>
    <button className="btn mt-3" disabled={!ok} onClick={()=>{play([],0);setView(i)}}>{ok?'Main':'Terkunci'}</button></li>})}</ol>
-  {total===7&&<div className="mt-5 flex flex-wrap gap-3"><button className="btn main" onClick={()=>setParty(true)}>Buka pesta ulang tahun</button>
+  {done&&<div className="mt-5 flex flex-wrap gap-3"><button className="btn main" onClick={()=>setParty(true)}>Buka pesta ulang tahun</button>
    <button className="btn" onClick={()=>{if(ask)reset();setAsk(!ask)}}>{ask?'Ketuk lagi untuk mengulang':'Main dari awal'}</button></div>}
  </>
 }
@@ -32,7 +37,7 @@ export function Character({save,update}:P){
 }
 export function Collection({save}:P){
  const total=save.crystals.reduce((a,b)=>a+b,0)
- return <div className="card text-xl"><p>Kristal pelangi: {total} dari 7</p><p>Bintang ajaib: {save.stars}</p><p>Koin ajaib: {save.coins}</p>
+ return <div className="card text-xl"><p>Kristal pelangi: {total} dari 13</p><p>Bintang ajaib: {save.stars}</p><p>Koin ajaib: {save.coins}</p>
   <p>Lencana: {save.badges.join(', ')||'Belum ada. Selesaikan misi untuk mendapatkannya.'}</p></div>
 }
 export function Settings({save,update,reset}:P){

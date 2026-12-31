@@ -5,7 +5,7 @@ import {M,ball,cyl,cone,V} from '../scenes/parts'
 import {input} from './input'
 const HAIR='#2e1c17',SKIN='#f8cba8'
 type G=THREE.Group
-export default function Play({dress,limit}:{dress:string,limit:number}){
+export default function Play({dress,limit,gate}:{dress:string,limit:number,gate?:boolean}){
  const girl=useRef<G>(null),body=useRef<G>(null),uni=useRef<G>(null)
  const arms=[useRef<G>(null),useRef<G>(null)],legs=[useRef<G>(null),useRef<G>(null)]
  const hooves=useRef<(G|null)[]>([])
@@ -34,6 +34,7 @@ export default function Play({dress,limit}:{dress:string,limit:number}){
   u.rotation.y=Math.atan2(dx,dz)
   u.position.y=input.dance||input.wave?Math.abs(Math.sin(t*7))*.6:0
   hooves.current.forEach((l,i)=>{if(l)l.rotation.x=go?Math.sin(t*11+(i%3?3.14:0))*.6:0})
+  if(gate){g.position.set(0,0,1);g.rotation.y=Math.PI;u.position.set(2,0,2);input.dance=1;camera.position.lerp(new THREE.Vector3(0,5,11),1-Math.exp(-3*dt));camera.lookAt(0,2,-4);return}
   camera.position.lerp(new THREE.Vector3(g.position.x,6,g.position.z+11),1-Math.exp(-4*dt));camera.lookAt(g.position.x,1.6,g.position.z)
  })
  return <>
