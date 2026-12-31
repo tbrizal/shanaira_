@@ -1,17 +1,25 @@
-import {useState} from 'react'
+import {useState,lazy,Suspense} from 'react'
+const WorldView=lazy(()=>import('../scenes/WorldView'))
 import {WORLDS,DRESSES,unlocked,useSave} from '../store/save'
 type P=ReturnType<typeof useSave>
 export function WorldMap({save}:P){
  const [open,setOpen]=useState<number|null>(null)
+ const [view,setView]=useState<number|null>(null)
+ if(view!==null) return <div className="fixed inset-0 z-10">
+  <Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={view} high={save.quality==='tinggi'}/></Suspense>
+  <button className="btn absolute left-4 top-4" onClick={()=>setView(null)}>Kembali ke peta</button>
+  <p className="card absolute bottom-4 left-4 right-4 text-center">{WORLDS[view].name}: geser untuk memutar, cubit atau gulir untuk memperbesar.</p>
+ </div>
  return <>
   <ol className="grid gap-4 sm:grid-cols-3">{WORLDS.map((w,i)=>{const ok=unlocked(save,i);return <li key={w.name} className="card">
    <h2 className="text-xl font-extrabold">{w.name}</h2>
    <p>Kristal {save.crystals[i]} dari {w.crystals}</p>
    <button className="btn mt-3" disabled={!ok} onClick={()=>setOpen(i)}>{ok?'Lihat misi':'Terkunci'}</button>
+   <button className="btn mt-3" onClick={()=>setView(i)}>Intip dunia</button>
   </li>})}</ol>
   {open!==null&&<section className="card mt-4"><h3 className="font-extrabold">Misi di {WORLDS[open].name}</h3>
    <ul className="list-disc pl-5">{WORLDS[open].missions.map(m=><li key={m}>{m}</li>)}</ul>
-   <p className="mt-2">Dunia 3D ini belum bisa dimainkan. Masih dibangun.</p></section>}
+   <p className="mt-2">Misi belum bisa dimainkan. Masih dibangun.</p></section>}
  </>
 }
 export function Character({save,update}:P){
