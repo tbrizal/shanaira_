@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body{margin:0;font-family:'Baloo 2',ui-rounded,sans-serif;color:#46306b;background:linear-gradient(#bfe3ff,#e9d9ff 55%,#ffd6e8) fixed;min-height:100dvh}
+.btn{background:#fff;border-radius:999px;padding:.7rem 1.4rem;font-weight:800;font-size:1.2rem;box-shadow:0 5px 0 #b79ce8;cursor:pointer}
+.btn:active{translate:0 4px;box-shadow:0 1px 0 #b79ce8}
+.btn:focus-visible{outline:4px solid #7a4fd0}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.main{background:#ff8fc0;font-size:1.5rem}
+.card{background:#fffaf6e6;border-radius:28px;padding:1.2rem}
+.rainbow{width:min(90vw,520px);aspect-ratio:2;border-radius:999px 999px 0 0;background:radial-gradient(circle at 50% 100%,transparent 45%,#c7a6ff 46% 50%,#9fd8ff 51% 55%,#b5efc9 56% 60%,#ffe58a 61% 65%,#ffb9a0 66% 69%,#ff94bd 70% 73%,transparent 74%)}
