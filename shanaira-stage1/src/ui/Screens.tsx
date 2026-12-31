@@ -6,9 +6,8 @@ export function WorldMap({save}:P){
  const [open,setOpen]=useState<number|null>(null)
  const [view,setView]=useState<number|null>(null)
  if(view!==null) return <div className="fixed inset-0 z-10">
-  <Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={view} high={save.quality==='tinggi'}/></Suspense>
+  <Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={view} high={save.quality==='tinggi'} dress={DRESSES[save.dress][1]}/></Suspense>
   <button className="btn absolute left-4 top-4" onClick={()=>setView(null)}>Kembali ke peta</button>
-  <p className="card absolute bottom-4 left-4 right-4 text-center">{WORLDS[view].name}: geser untuk memutar, cubit atau gulir untuk memperbesar.</p>
  </div>
  return <>
   <ol className="grid gap-4 sm:grid-cols-3">{WORLDS.map((w,i)=>{const ok=unlocked(save,i);return <li key={w.name} className="card">
@@ -23,7 +22,7 @@ export function WorldMap({save}:P){
  </>
 }
 export function Character({save,update}:P){
- return <div className="card"><p className="mb-3">Pilih warna gaun Shanaira.</p>
+ return <div className="card"><img src="/shanaira.jpg" alt="Shanaira" className="mx-auto mb-3 w-48 rounded-3xl"/><p className="mb-3">Pilih warna gaun Shanaira.</p>
   <div className="flex flex-wrap gap-3">{DRESSES.map(([n,c],i)=><button key={n} className="btn" style={{background:c}} aria-pressed={save.dress===i} onClick={()=>update({dress:i})}>{n}{save.dress===i&&' (dipakai)'}</button>)}</div></div>
 }
 export function Collection({save}:P){
