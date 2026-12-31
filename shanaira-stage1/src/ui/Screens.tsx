@@ -23,7 +23,7 @@ export function WorldMap({save,update,reset}:P){
  if(view!==null) return <div className="fixed inset-0 z-10">{scene(view)}
   <div className="hud absolute inset-x-3 flex items-start justify-between gap-2">
    <button className="btn shrink-0" onClick={()=>{setGate(false);setView(null)}}>Peta</button>
-   <p className="card text-right text-sm sm:text-base leading-tight" role="status"><b>Kristal {save.crystals[view]}/{WORLDS[view].crystals}</b><br/>{save.crystals[view]>=WORLDS[view].crystals?(view<2?'Masuk ke portal!':'Gerbang terbuka!'):view===0?'Cari baik-baik. Yang tinggi harus dilompati!':view===1?'Kejar kristal yang berputar!':'Ikuti cahaya!'}</p>
+   <p className="card text-right text-sm sm:text-base leading-tight" role="status"><b>Kristal {save.crystals[view]}/{WORLDS[view].crystals}</b><br/>{save.crystals[view]>=WORLDS[view].crystals?(view<2?'Masuk ke portal!':'Gerbang terbuka!'):view===0?'Cari baik-baik. Naiki tangga balok!':view===1?'Naiki balok sampai ke puncak!':'Ikuti cahaya!'}</p>
   </div>
   {quiz&&<Quiz key={save.crystals[1]} n={save.crystals[1]} onRight={()=>{setQuiz(false);get(1)}}/>}
  </div>
