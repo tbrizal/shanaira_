@@ -2,6 +2,7 @@ import {Canvas} from '@react-three/fiber'
 import {SCENES} from './worlds'
 import {Crystal,Party,Portal,Bits} from './extras'
 import Play from '../characters/Play'
+import {OBSTACLES} from './obstacles'
 import Pad from '../characters/Pad'
 type Props={index:number,high:boolean,dress:string,got:number,need:number,onGet:()=>void,onPortal:()=>void,gate?:boolean,party?:boolean,blown?:boolean}
 export default function WorldView({index,high,dress,got,need,onGet,onPortal,gate,party,blown}:Props){
@@ -10,7 +11,7 @@ export default function WorldView({index,high,dress,got,need,onGet,onPortal,gate
   <color attach="background" args={[party?'#6b4fa8':sky]}/><fog attach="fog" args={[party?'#6b4fa8':sky,28,65]}/>
   <hemisphereLight args={['#fff5fb','#7a6aa8',light]}/>
   <directionalLight position={[8,15,10]} intensity={light} castShadow={high}/>
-  <View open={gate||party}/><Play gate={gate} dress={dress} limit={index===2?14:18}/>
+  <View open={gate||party}/><Play gate={gate} solid={party?[...OBSTACLES[index],[2.6,9,1.4]]:OBSTACLES[index]} dress={dress} limit={index===2?14:18}/>
   {!party&&got<need&&<Crystal key={got} world={index} n={got} onGet={onGet}/>}
   {!party&&index<2&&got>=need&&<Portal onEnter={onPortal}/>}
   {gate&&<Bits n={160} y={9} fall={2}/>}

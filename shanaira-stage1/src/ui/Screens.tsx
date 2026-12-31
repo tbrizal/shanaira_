@@ -1,4 +1,4 @@
-import {play,clap,CHIME} from '../audio'
+import {play,clap,music,CHIME} from '../audio'
 import Finale from './Finale'
 import Quiz from './Quiz'
 import {useState,useEffect,lazy,Suspense} from 'react'
@@ -10,6 +10,8 @@ export function WorldMap({save,update,reset}:P){
  const [party,setParty]=useState(false)
  const [gate,setGate]=useState(false)
  const [quiz,setQuiz]=useState(false)
+ const bgm=save.mute?0:save.music
+ useEffect(()=>{if(view!==null&&!party&&!gate)return music(view,bgm)},[view,party,gate,bgm])
  useEffect(()=>{if(!gate)return;const stop=clap(save.mute?0:save.sfx),id=setTimeout(()=>{setGate(false);setParty(true)},5000);return()=>{clearTimeout(id);stop()}},[gate])
  const [ask,setAsk]=useState(false)
  const total=save.crystals.reduce((a,b)=>a+b,0),done=save.crystals[2]>=WORLDS[2].crystals,vol=save.mute?0:save.sfx

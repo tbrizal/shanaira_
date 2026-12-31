@@ -17,3 +17,14 @@ export function clap(vol:number){
  src.connect(f).connect(g).connect(ctx.destination);src.start()
  return ()=>src.stop()
 }
+// Melodi asli buatan sendiri, satu per dunia (0 = jeda)
+const TUNES=[[523,659,784,659,880,784,659,0,587,698,880,698,784,659,523,0],[440,523,659,784,659,523,587,0,392,494,587,784,659,587,440,0],[784,784,988,1175,988,784,880,0,698,880,1047,880,988,784,784,0]]
+export function music(world:number,vol:number){
+ if(!vol)return ()=>{}
+ ctx??=new AudioContext();void ctx.resume()
+ const c=ctx,out=c.createGain();out.gain.value=vol/900;out.connect(c.destination)
+ const note=(f:number,len:number,type:OscillatorType)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.01,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len)}
+ let i=0
+ const id=setInterval(()=>{const tune=TUNES[world],f=tune[i%16];if(f)note(f,.28,'triangle');if(i%4===0)note(tune[i%16-i%4]/4,.6,'sine');i++},world===1?300:240)
+ return ()=>{clearInterval(id);out.disconnect()}
+}

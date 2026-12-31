@@ -3,9 +3,10 @@ import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {M,ball,cyl,cone,V} from '../scenes/parts'
 import {input} from './input'
+import {push} from '../scenes/obstacles'
 const HAIR='#2e1c17',SKIN='#f8cba8'
 type G=THREE.Group
-export default function Play({dress,limit,gate}:{dress:string,limit:number,gate?:boolean}){
+export default function Play({dress,limit,gate,solid}:{dress:string,limit:number,gate?:boolean,solid:[number,number,number][]}){
  const girl=useRef<G>(null),body=useRef<G>(null),uni=useRef<G>(null)
  const arms=[useRef<G>(null),useRef<G>(null)],legs=[useRef<G>(null),useRef<G>(null)]
  const hooves=useRef<(G|null)[]>([])
@@ -19,6 +20,7 @@ export default function Play({dress,limit,gate}:{dress:string,limit:number,gate?
   let x=input.x+has('KeyD','ArrowRight')-has('KeyA','ArrowLeft'),z=input.z+has('KeyS','ArrowDown')-has('KeyW','ArrowUp')
   const m=Math.min(Math.hypot(x,z),1)
   if(m>.1){const a=Math.atan2(x,z);g.rotation.y=a;g.position.x+=Math.sin(a)*m*6*dt;g.position.z+=Math.cos(a)*m*6*dt;input.wave=input.dance=0}
+  push(g.position,solid)
   const r=Math.hypot(g.position.x,g.position.z);if(r>limit){g.position.x*=limit/r;g.position.z*=limit/r}
   if(input.jump&&g.position.y===0)vy.current=7
   input.jump=false;vy.current-=18*dt;g.position.y=Math.max(0,g.position.y+vy.current*dt);if(g.position.y===0)vy.current=0
@@ -31,6 +33,7 @@ export default function Play({dress,limit,gate}:{dress:string,limit:number,gate?
   body.current!.rotation.y=input.dance?Math.sin(t*5)*.9:0
   const dx=g.position.x-u.position.x,dz=g.position.z-u.position.z,d=Math.hypot(dx,dz),go=d>2.6
   if(go){const s=Math.min(d-2.6,7*dt);u.position.x+=dx/d*s;u.position.z+=dz/d*s}
+  push(u.position,solid)
   u.rotation.y=Math.atan2(dx,dz)
   u.position.y=input.dance||input.wave?Math.abs(Math.sin(t*7))*.6:0
   hooves.current.forEach((l,i)=>{if(l)l.rotation.x=go?Math.sin(t*11+(i%3?3.14:0))*.6:0})
