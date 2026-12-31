@@ -21,8 +21,10 @@ export function WorldMap({save,update,reset}:P){
  const scene=(i:number,blown?:boolean)=><Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={i} high={save.quality==='tinggi'} dress={DRESSES[save.dress][1]} got={save.crystals[i]} need={WORLDS[i].crystals} onGet={()=>i===1?setQuiz(true):get(i)} onPortal={()=>{play(CHIME,vol);setView(i+1)}} gate={gate} party={party} blown={blown}/></Suspense>
  if(party) return <div className="fixed inset-0 z-10"><Finale vol={save.mute?0:save.music} scene={b=>scene(2,b)} onMap={()=>{setParty(false);setView(null)}}/></div>
  if(view!==null) return <div className="fixed inset-0 z-10">{scene(view)}
-  <button className="btn absolute left-4 top-4" onClick={()=>{setGate(false);setView(null)}}>Peta</button>
-  <p className="card absolute right-4 top-4" role="status">Kristal {save.crystals[view]}/{WORLDS[view].crystals}. {save.crystals[view]<WORLDS[view].crystals?'Ikuti cahaya!':view<2?'Masuk ke portal!':'Gerbang terbuka!'}</p>
+  <div className="hud absolute inset-x-3 flex items-start justify-between gap-2">
+   <button className="btn shrink-0" onClick={()=>{setGate(false);setView(null)}}>Peta</button>
+   <p className="card text-right text-sm sm:text-base leading-tight" role="status"><b>Kristal {save.crystals[view]}/{WORLDS[view].crystals}</b><br/>{save.crystals[view]>=WORLDS[view].crystals?(view<2?'Masuk ke portal!':'Gerbang terbuka!'):view===0?'Cari baik-baik. Yang tinggi harus dilompati!':view===1?'Kejar kristal yang berputar!':'Ikuti cahaya!'}</p>
+  </div>
   {quiz&&<Quiz key={save.crystals[1]} n={save.crystals[1]} onRight={()=>{setQuiz(false);get(1)}}/>}
  </div>
  return <>

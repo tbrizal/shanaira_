@@ -13,7 +13,7 @@ export default function Play({dress,limit,gate,solid}:{dress:string,limit:number
  const vy=useRef(0),keys=useRef(new Set<string>())
  useEffect(()=>{const d=(e:KeyboardEvent)=>{keys.current.add(e.code);if(e.code==='Space'){e.preventDefault();input.jump=true}},u=(e:KeyboardEvent)=>keys.current.delete(e.code),clear=()=>keys.current.clear()
   addEventListener('keydown',d);addEventListener('keyup',u);addEventListener('blur',clear)
-  return()=>{removeEventListener('keydown',d);removeEventListener('keyup',u);removeEventListener('blur',clear);Object.assign(input,{x:0,z:0,jump:false,wave:0,dance:0,px:0,pz:9})}},[])
+  return()=>{removeEventListener('keydown',d);removeEventListener('keyup',u);removeEventListener('blur',clear);Object.assign(input,{x:0,z:0,jump:false,wave:0,dance:0,px:0,pz:9,py:0})}},[])
  useFrame(({camera,clock},dt)=>{
   dt=Math.min(dt,.05);const t=clock.elapsedTime,g=girl.current!,u=uni.current!,k=keys.current
   const has=(a:string,b:string)=>k.has(a)||k.has(b)?1:0
@@ -25,7 +25,7 @@ export default function Play({dress,limit,gate,solid}:{dress:string,limit:number
   if(input.jump&&g.position.y===0)vy.current=7
   input.jump=false;vy.current-=18*dt;g.position.y=Math.max(0,g.position.y+vy.current*dt);if(g.position.y===0)vy.current=0
   input.wave=Math.max(0,input.wave-dt);input.dance=Math.max(0,input.dance-dt)
-  input.px=g.position.x;input.pz=g.position.z
+  input.px=g.position.x;input.pz=g.position.z;input.py=g.position.y
   const air=g.position.y>0,swing=Math.sin(t*(m>.7?13:8))*m
   legs.forEach((l,i)=>l.current!.rotation.x=air?-.5:(i?-swing:swing)*.8)
   arms.forEach((l,i)=>{const s=i?1:-1;l.current!.rotation.x=(i?swing:-swing)*.7;l.current!.rotation.z=s*(air||input.dance?2.4+Math.sin(t*9)*.3:i&&input.wave?2.5+Math.sin(t*10)*.4:.35)})
@@ -37,8 +37,9 @@ export default function Play({dress,limit,gate,solid}:{dress:string,limit:number
   u.rotation.y=Math.atan2(dx,dz)
   u.position.y=input.dance||input.wave?Math.abs(Math.sin(t*7))*.6:0
   hooves.current.forEach((l,i)=>{if(l)l.rotation.x=go?Math.sin(t*11+(i%3?3.14:0))*.6:0})
-  if(gate){g.position.set(0,0,1);g.rotation.y=Math.PI;u.position.set(2,0,2);input.dance=1;camera.position.lerp(new THREE.Vector3(0,5,11),1-Math.exp(-3*dt));camera.lookAt(0,2,-4);return}
-  camera.position.lerp(new THREE.Vector3(g.position.x,6,g.position.z+11),1-Math.exp(-4*dt));camera.lookAt(g.position.x,1.6,g.position.z)
+  if(gate){g.position.set(0,0,1);g.rotation.y=Math.PI;u.position.set(2,0,2);input.dance=1;camera.position.lerp(new THREE.Vector3(0,5,11+Math.max(0,1-innerWidth/innerHeight)*10),1-Math.exp(-3*dt));camera.lookAt(0,2,-4);return}
+  const tall=Math.max(0,1-innerWidth/innerHeight)
+  camera.position.lerp(new THREE.Vector3(g.position.x,6+tall*3,g.position.z+11+tall*6),1-Math.exp(-4*dt));camera.lookAt(g.position.x,1.6,g.position.z)
  })
  return <>
   <group ref={girl} position={[0,0,9]}><group ref={body}>

@@ -9,3 +9,13 @@ body{margin:0;font-family:'Baloo 2',ui-rounded,sans-serif;color:#46306b;backgrou
 .main{background:#ff8fc0;font-size:1.5rem}
 .card{background:#fffaf6e6;border-radius:28px;padding:1.2rem}
 .rainbow{width:min(90vw,520px);aspect-ratio:2;border-radius:999px 999px 0 0;background:radial-gradient(circle at 50% 100%,transparent 45%,#c7a6ff 46% 50%,#9fd8ff 51% 55%,#b5efc9 56% 60%,#ffe58a 61% 65%,#ffb9a0 66% 69%,#ff94bd 70% 73%,transparent 74%)}
+
+.hud{top:calc(.75rem + env(safe-area-inset-top,0px))}
+.pad{bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}
+.finale{padding:calc(.6rem + env(safe-area-inset-top,0px)) .6rem calc(.6rem + env(safe-area-inset-bottom,0px))}
+@media (max-width:640px),(max-height:500px){
+ .btn{font-size:.95rem;padding:.45rem .8rem}
+ .main{font-size:1.1rem}
+ .card{padding:.55rem .75rem;border-radius:18px}
+}
+@media (max-height:500px){.rainbow{width:220px}}

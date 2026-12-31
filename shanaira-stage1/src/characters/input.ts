@@ -1,1 +1,1 @@
-export const input={x:0,z:0,jump:false,wave:0,dance:0,px:0,pz:9}
+export const input={x:0,z:0,jump:false,wave:0,dance:0,px:0,pz:9,py:0}

@@ -3,11 +3,16 @@ import {useFrame} from '@react-three/fiber'
 import * as THREE from 'three'
 import {M,ball,cyl,cone,Float,Rainbow,RAINBOW,around,rnd,V} from './parts'
 import {input} from '../characters/input'
-const SPOTS:V[][]=[[[-7,0,6],[8,0,5],[11,0,-1],[5,0,-6],[-2,0,-7],[-10,0,-3],[-12,0,5]],[[8,0,8],[-9,0,-3],[2,0,-8]],[[-9,0,3],[9,0,1],[-6,0,10]]]
+const SPOTS:V[][]=[[[-13,0,9],[12,0,10],[14,0,-7],[3,0,-14],[-9,0,-13],[-15,0,-3],[0,0,16]],[[13,0,11],[-14,0,-7],[7,0,-13]],[[-9,0,3],[9,0,1],[-6,0,10]]]
 export function Crystal({world,n,onGet}:{world:number,n:number,onGet:()=>void}){
- const ref=useRef<THREE.Group>(null),done=useRef(false),p=SPOTS[world][n]
- useFrame(({clock})=>{ref.current!.rotation.y=clock.elapsedTime*2;if(!done.current&&Math.hypot(input.px-p[0],input.pz-p[2])<1.5){done.current=true;onGet()}})
- return <><group ref={ref} position={[p[0],1.3,p[2]]}><M s={[.55,.9,.55]} c={RAINBOW[(world*2+n)%6]} glow={.7} g={<octahedronGeometry/>}/></group><M p={[p[0],6,p[2]]} s={[.08,8,.08]} c="#fff6a8" glow={1} g={cyl}/></>
+ const ref=useRef<THREE.Group>(null),beam=useRef<THREE.Group>(null),done=useRef(false),age=useRef(0),p=SPOTS[world][n]
+ const high=world===0&&n%2===1,move=world===1
+ useFrame(({clock},dt)=>{const t=clock.elapsedTime,g=ref.current!;age.current+=Math.min(dt,.1)
+  const x=p[0]+(move?Math.cos(t*1.3)*2:0),z=p[2]+(move?Math.sin(t*1.3)*2:0)
+  g.position.set(x,high?3:1.3,z);g.rotation.y=t*2
+  beam.current!.position.set(x,6,z);beam.current!.visible=world===2||age.current>45
+  if(!done.current&&Math.hypot(input.px-x,input.pz-z)<1.5&&(!high||input.py>.6)){done.current=true;onGet()}})
+ return <><group ref={ref}><M s={[.45,.75,.45]} c={RAINBOW[(world*2+n)%6]} glow={.7} g={<octahedronGeometry/>}/></group><group ref={beam}><M s={[.08,8,.08]} c="#fff6a8" glow={1} g={cyl}/></group></>
 }
 export function Bits({n,y,fall}:{n:number,y:number,fall:number}){
  const ref=useRef<THREE.Group>(null)
