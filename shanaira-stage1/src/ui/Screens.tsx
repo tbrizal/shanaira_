@@ -1,24 +1,29 @@
+import {play,CHIME} from '../audio'
+import Finale from './Finale'
 import {useState,lazy,Suspense} from 'react'
 const WorldView=lazy(()=>import('../scenes/WorldView'))
 import {WORLDS,DRESSES,unlocked,useSave} from '../store/save'
 type P=ReturnType<typeof useSave>
-export function WorldMap({save}:P){
- const [open,setOpen]=useState<number|null>(null)
+export function WorldMap({save,update,reset}:P){
  const [view,setView]=useState<number|null>(null)
- if(view!==null) return <div className="fixed inset-0 z-10">
-  <Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={view} high={save.quality==='tinggi'} dress={DRESSES[save.dress][1]}/></Suspense>
-  <button className="btn absolute left-4 top-4" onClick={()=>setView(null)}>Kembali ke peta</button>
+ const [party,setParty]=useState(false)
+ const [ask,setAsk]=useState(false)
+ const total=save.crystals.reduce((a,b)=>a+b,0),vol=save.mute?0:save.sfx
+ const get=(i:number)=>{const crystals=save.crystals.map((c,j)=>j===i?c+1:c),full=crystals[i]===WORLDS[i].crystals
+  play(CHIME,vol);update({crystals,coins:save.coins+10,stars:save.stars+1,badges:full?[...save.badges,'Penjelajah '+WORLDS[i].name]:save.badges})
+  if(crystals.reduce((a,b)=>a+b,0)===7)setTimeout(()=>setParty(true),900)}
+ const scene=(i:number,blown?:boolean)=><Suspense fallback={<p className="p-8 text-2xl">Membuka dunia ajaib…</p>}><WorldView index={i} high={save.quality==='tinggi'} dress={DRESSES[save.dress][1]} got={save.crystals[i]} need={WORLDS[i].crystals} onGet={()=>get(i)} party={party} blown={blown}/></Suspense>
+ if(party) return <div className="fixed inset-0 z-10"><Finale vol={save.mute?0:save.music} scene={b=>scene(2,b)} onMap={()=>{setParty(false);setView(null)}}/></div>
+ if(view!==null) return <div className="fixed inset-0 z-10">{scene(view)}
+  <button className="btn absolute left-4 top-4" onClick={()=>setView(null)}>Peta</button>
+  <p className="card absolute right-4 top-4" role="status">Kristal {total}/7. {save.crystals[view]<WORLDS[view].crystals?'Ikuti cahaya!':'Dunia selesai!'}</p>
  </div>
  return <>
   <ol className="grid gap-4 sm:grid-cols-3">{WORLDS.map((w,i)=>{const ok=unlocked(save,i);return <li key={w.name} className="card">
-   <h2 className="text-xl font-extrabold">{w.name}</h2>
-   <p>Kristal {save.crystals[i]} dari {w.crystals}</p>
-   <button className="btn mt-3" disabled={!ok} onClick={()=>setOpen(i)}>{ok?'Lihat misi':'Terkunci'}</button>
-   <button className="btn mt-3" onClick={()=>setView(i)}>Intip dunia</button>
-  </li>})}</ol>
-  {open!==null&&<section className="card mt-4"><h3 className="font-extrabold">Misi di {WORLDS[open].name}</h3>
-   <ul className="list-disc pl-5">{WORLDS[open].missions.map(m=><li key={m}>{m}</li>)}</ul>
-   <p className="mt-2">Misi belum bisa dimainkan. Masih dibangun.</p></section>}
+   <h2 className="text-xl font-extrabold">{w.name}</h2><p>Kristal {save.crystals[i]} dari {w.crystals}</p>
+   <button className="btn mt-3" disabled={!ok} onClick={()=>{play([],0);setView(i)}}>{ok?'Main':'Terkunci'}</button></li>})}</ol>
+  {total===7&&<div className="mt-5 flex flex-wrap gap-3"><button className="btn main" onClick={()=>setParty(true)}>Buka pesta ulang tahun</button>
+   <button className="btn" onClick={()=>{if(ask)reset();setAsk(!ask)}}>{ask?'Ketuk lagi untuk mengulang':'Main dari awal'}</button></div>}
  </>
 }
 export function Character({save,update}:P){

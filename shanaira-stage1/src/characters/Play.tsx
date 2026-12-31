@@ -12,7 +12,7 @@ export default function Play({dress,limit}:{dress:string,limit:number}){
  const vy=useRef(0),keys=useRef(new Set<string>())
  useEffect(()=>{const d=(e:KeyboardEvent)=>{keys.current.add(e.code);if(e.code==='Space'){e.preventDefault();input.jump=true}},u=(e:KeyboardEvent)=>keys.current.delete(e.code),clear=()=>keys.current.clear()
   addEventListener('keydown',d);addEventListener('keyup',u);addEventListener('blur',clear)
-  return()=>{removeEventListener('keydown',d);removeEventListener('keyup',u);removeEventListener('blur',clear);Object.assign(input,{x:0,z:0,jump:false,wave:0,dance:0})}},[])
+  return()=>{removeEventListener('keydown',d);removeEventListener('keyup',u);removeEventListener('blur',clear);Object.assign(input,{x:0,z:0,jump:false,wave:0,dance:0,px:0,pz:9})}},[])
  useFrame(({camera,clock},dt)=>{
   dt=Math.min(dt,.05);const t=clock.elapsedTime,g=girl.current!,u=uni.current!,k=keys.current
   const has=(a:string,b:string)=>k.has(a)||k.has(b)?1:0
@@ -23,6 +23,7 @@ export default function Play({dress,limit}:{dress:string,limit:number}){
   if(input.jump&&g.position.y===0)vy.current=7
   input.jump=false;vy.current-=18*dt;g.position.y=Math.max(0,g.position.y+vy.current*dt);if(g.position.y===0)vy.current=0
   input.wave=Math.max(0,input.wave-dt);input.dance=Math.max(0,input.dance-dt)
+  input.px=g.position.x;input.pz=g.position.z
   const air=g.position.y>0,swing=Math.sin(t*(m>.7?13:8))*m
   legs.forEach((l,i)=>l.current!.rotation.x=air?-.5:(i?-swing:swing)*.8)
   arms.forEach((l,i)=>{const s=i?1:-1;l.current!.rotation.x=(i?swing:-swing)*.7;l.current!.rotation.z=s*(air||input.dance?2.4+Math.sin(t*9)*.3:i&&input.wave?2.5+Math.sin(t*10)*.4:.35)})
