@@ -5,7 +5,7 @@ import {M,ball,cyl,cone,V} from '../scenes/parts'
 import Head,{useFloral} from './Head'
 import {input} from './input'
 import {push,climb} from '../scenes/obstacles'
-const HAIR='#2e1c17',SKIN='#f8cba8'
+const HAIR='#432a20',SKIN='#ffd2ae'
 type G=THREE.Group
 // seret untuk memutar kamera, gulir atau cubit untuk memperbesar
 function useOrbit(){
@@ -66,7 +66,8 @@ export default function Play({dress,limit,gate,solid,world,party}:{party?:boolea
    <mesh position={[0,1.05,0]} scale={[.6,1,.6]} castShadow><coneGeometry args={[1,1,32]}/><meshStandardMaterial map={floral}/></mesh>
    <mesh position={[0,1.38,0]} scale={[.27,.48,.27]}><cylinderGeometry args={[1,1,1,24]}/><meshStandardMaterial map={floral}/></mesh>
    <Head/>
-   {[-.2,0,.2].map((x,i)=><M key={x} p={[x,2.9+(i===1?.07:0),.05]} s={[.09,i===1?.3:.22,.09]} c="#ffd35c" glow={.4} g={cone}/>)}
+   {[-.17,0,.17].map((x,i)=><M key={x} p={[x,(i===1?2.86:2.81),.2]} s={[.075,i===1?.24:.17,.05]} c="#ffd35c" glow={.45} g={cone}/>)}
+   <M p={[0,2.745,.22]} s={[.27,.04,.06]} c="#ffd35c" glow={.45} g={ball}/><M p={[0,2.78,.28]} s={.04} c="#ff6fa8" glow={.5} g={ball}/>
    {arms.map((a,i)=><group key={i} ref={a} position={[i?.3:-.3,1.55,0]}><mesh scale={.17} position={[0,-.05,0]}><sphereGeometry args={[1,20,14]}/><meshStandardMaterial map={floral}/></mesh><M p={[0,-.35,0]} s={[.08,.6,.08]} c={SKIN} g={cyl}/><M p={[0,-.68,0]} s={.1} c={SKIN} g={ball}/></group>)}
   </group>
   {legs.map((l,i)=><group key={i} ref={l} position={[i?.17:-.17,.65,0]}><M p={[0,-.28,0]} s={[.09,.55,.09]} c={SKIN} g={cyl}/><M p={[0,-.56,.06]} s={[.13,.09,.2]} c="#ff8fc0" g={ball}/></group>)}

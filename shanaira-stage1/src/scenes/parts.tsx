@@ -6,7 +6,7 @@ export const RAINBOW=['#ff7fab','#ffab7a','#ffe36e','#9be8b0','#8fd0ff','#c3a1ff
 export const rnd=(i:number,n=1)=>{const x=Math.sin(i*127.1+n*311.7)*43758.5;return x-Math.floor(x)}
 export const around=(i:number,min:number,max:number):V=>{const a=rnd(i)*Math.PI*2,r=min+rnd(i,2)*(max-min);return [Math.cos(a)*r,0,Math.sin(a)*r]}
 export function M({p,s,c,g,glow=0,r}:{p?:V,s?:V|number,c:string,g:ReactNode,glow?:number,r?:V}){
- return <mesh position={p} scale={s} rotation={r} castShadow receiveShadow>{g}<meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow} roughness={.7}/></mesh>
+ return <mesh position={p} scale={s} rotation={r} castShadow receiveShadow>{g}<meshStandardMaterial color={c} emissive={c} emissiveIntensity={glow} roughness={.7} toneMapped={c!=='#ffd2ae'}/></mesh>
 }
 export const ball=<sphereGeometry args={[1,20,14]}/>
 export const cyl=<cylinderGeometry args={[1,1,1,20]}/>
