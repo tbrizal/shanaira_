@@ -2,6 +2,7 @@ import {useEffect,useRef} from 'react'
 import {useFrame,useThree} from '@react-three/fiber'
 import * as THREE from 'three'
 import {M,ball,cyl,cone,V} from '../scenes/parts'
+import Head,{useFloral} from './Head'
 import {input} from './input'
 import {push,climb} from '../scenes/obstacles'
 const HAIR='#2e1c17',SKIN='#f8cba8'
@@ -20,7 +21,7 @@ function useOrbit(){
   el.style.touchAction='none';el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('wheel',wheel,{passive:false})
   return()=>{el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('wheel',wheel)}},[el])
 }
-export default function Play({dress,limit,gate,solid,world}:{world:number,dress:string,limit:number,gate?:boolean,solid:[number,number,number][]}){
+export default function Play({dress,limit,gate,solid,world,party}:{party?:boolean,world:number,dress:string,limit:number,gate?:boolean,solid:[number,number,number][]}){
  const girl=useRef<G>(null),body=useRef<G>(null),uni=useRef<G>(null)
  const arms=[useRef<G>(null),useRef<G>(null)],legs=[useRef<G>(null),useRef<G>(null)]
  const hooves=useRef<(G|null)[]>([])
@@ -29,7 +30,8 @@ export default function Play({dress,limit,gate,solid,world}:{world:number,dress:
   addEventListener('keydown',d);addEventListener('keyup',u);addEventListener('blur',clear)
   return()=>{removeEventListener('keydown',d);removeEventListener('keyup',u);removeEventListener('blur',clear);Object.assign(input,{x:0,z:0,jump:false,wave:0,dance:0,px:0,pz:9,py:0,yaw:0,pitch:.4,dist:13})}},[])
  useOrbit()
- useFrame(({camera,clock},dt)=>{
+ const floral=useFloral(dress)
+ useFrame(({camera,clock,size},dt)=>{
   dt=Math.min(dt,.05);const t=clock.elapsedTime,g=girl.current!,u=uni.current!,k=keys.current
   const has=(a:string,b:string)=>k.has(a)||k.has(b)?1:0
   let x=input.x+has('KeyD','ArrowRight')-has('KeyA','ArrowLeft'),z=input.z+has('KeyS','ArrowDown')-has('KeyW','ArrowUp')
@@ -55,19 +57,17 @@ export default function Play({dress,limit,gate,solid,world}:{world:number,dress:
   u.position.y=input.dance||input.wave?Math.abs(Math.sin(t*7))*.6:0
   hooves.current.forEach((l,i)=>{if(l)l.rotation.x=go?Math.sin(t*11+(i%3?3.14:0))*.6:0})
   if(gate){g.position.set(0,0,1);g.rotation.y=Math.PI;u.position.set(2,0,2);input.dance=1;camera.position.lerp(new THREE.Vector3(0,5,11+Math.max(0,1-innerWidth/innerHeight)*10),1-Math.exp(-3*dt));camera.lookAt(0,2,-4);return}
+  if(party){const k=Math.max(1,1.3*size.height/size.width);camera.position.set(.9,2.9,9+6.4*k);camera.lookAt(.9,1.6,9);return}
   const far=input.dist*(1+Math.max(0,1-innerWidth/innerHeight)*.7),flat=Math.cos(input.pitch)*far
   camera.position.lerp(new THREE.Vector3(g.position.x+Math.sin(input.yaw)*flat,g.position.y+1.6+Math.sin(input.pitch)*far,g.position.z+Math.cos(input.yaw)*flat),1-Math.exp(-8*dt));camera.lookAt(g.position.x,g.position.y+1.6,g.position.z)
  })
  return <>
   <group ref={girl} position={[0,0,9]}><group ref={body}>
-   <M p={[0,1.05,0]} s={[.6,1,.6]} c={dress} g={cone}/><M p={[0,1.35,0]} s={[.26,.5,.26]} c={dress} g={cyl}/>
-   <M p={[0,2.15,0]} s={.55} c={SKIN} g={ball}/>
-   <M p={[0,2.27,-.09]} s={[.61,.58,.57]} c={HAIR} g={ball}/><M p={[0,1.65,-.33]} s={[.55,.85,.25]} c={HAIR} g={ball}/>
-   {[-.36,-.18,0,.18,.36].map(x=><M key={x} p={[x,2.49,.43-x*x*.6]} s={[.11,.17,.08]} c={HAIR} g={ball}/>)}
-   {[-.19,.19].map(x=><group key={x}><M p={[x,2.17,.5]} s={[.075,.09,.05]} c="#24140f" g={ball}/><M p={[x+.025,2.2,.55]} s={.022} c="#ffffff" glow={1} g={ball}/><M p={[x*1.6,2.01,.45]} s={[.09,.055,.03]} c="#f59a98" g={ball}/></group>)}
-   <M p={[0,2,.52]} r={[0,0,Math.PI]} c="#c4585c" g={<torusGeometry args={[.11,.022,8,16,Math.PI]}/>}/>
+   <mesh position={[0,1.05,0]} scale={[.6,1,.6]} castShadow><coneGeometry args={[1,1,32]}/><meshStandardMaterial map={floral}/></mesh>
+   <mesh position={[0,1.38,0]} scale={[.27,.48,.27]}><cylinderGeometry args={[1,1,1,24]}/><meshStandardMaterial map={floral}/></mesh>
+   <Head/>
    {[-.2,0,.2].map((x,i)=><M key={x} p={[x,2.9+(i===1?.07:0),.05]} s={[.09,i===1?.3:.22,.09]} c="#ffd35c" glow={.4} g={cone}/>)}
-   {arms.map((a,i)=><group key={i} ref={a} position={[i?.3:-.3,1.55,0]}><M p={[0,-.05,0]} s={.16} c={dress} g={ball}/><M p={[0,-.35,0]} s={[.08,.6,.08]} c={SKIN} g={cyl}/><M p={[0,-.68,0]} s={.1} c={SKIN} g={ball}/></group>)}
+   {arms.map((a,i)=><group key={i} ref={a} position={[i?.3:-.3,1.55,0]}><mesh scale={.17} position={[0,-.05,0]}><sphereGeometry args={[1,20,14]}/><meshStandardMaterial map={floral}/></mesh><M p={[0,-.35,0]} s={[.08,.6,.08]} c={SKIN} g={cyl}/><M p={[0,-.68,0]} s={.1} c={SKIN} g={ball}/></group>)}
   </group>
   {legs.map((l,i)=><group key={i} ref={l} position={[i?.17:-.17,.65,0]}><M p={[0,-.28,0]} s={[.09,.55,.09]} c={SKIN} g={cyl}/><M p={[0,-.56,.06]} s={[.13,.09,.2]} c="#ff8fc0" g={ball}/></group>)}
   </group>

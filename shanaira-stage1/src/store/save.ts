@@ -4,7 +4,7 @@ export const WORLDS = [
  {name:'Enchanted Forest',crystals:3,missions:['Cari 3 kristal','Jawab 3 pertanyaan']},
  {name:'Birthday Castle',crystals:3,missions:['Kumpulkan 3 kristal','Buka gerbang istana']}
 ]
-export const DRESSES = [['Merah Muda','#ff8fc0'],['Lavender','#b79cf0'],['Biru Langit','#8fd0ff'],['Hijau Mint','#8fe3bd']]
+export const DRESSES = [['Bunga Lavender','#d5c0de'],['Merah Muda','#ff8fc0'],['Lavender','#b79cf0'],['Biru Langit','#8fd0ff'],['Hijau Mint','#8fe3bd']]
 const initial = {crystals:[0,0,0],stars:0,coins:0,badges:[] as string[],dress:0,music:70,sfx:80,mute:false,quality:'tinggi' as 'rendah'|'tinggi'}
 export type Save = typeof initial
 const KEY='shanaira-save-v2'
